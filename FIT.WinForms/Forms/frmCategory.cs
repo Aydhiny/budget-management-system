@@ -3,20 +3,14 @@ using FIT.Data;
 using FIT.Infrastructure;
 using FIT.WinForms.Helpers;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace BUDGET.WinForms.Forms
 {
     public partial class frmCategory : Form
     {
-        BUDGETDbContext db = new BUDGETDbContext();
+        private readonly BUDGETDbContext _db = new BUDGETDbContext();
+
         public frmCategory()
         {
             InitializeComponent();
@@ -25,33 +19,32 @@ namespace BUDGET.WinForms.Forms
 
         private void btnExpense_Click(object sender, EventArgs e)
         {
-            if (jeValidno())
+            if (IsValid())
             {
-                int budgetAmount;
-
-                if (int.TryParse(txtBudget.Text, out budgetAmount))
+                if (int.TryParse(txtBudget.Text, out int budgetAmount))
                 {
-                    var noviCategory = new BudgetCategory()
+                    var newCategory = new BudgetCategory()
                     {
                         CategoryName = txtName.Text,
-                        BudgetAmount = budgetAmount 
+                        BudgetAmount = budgetAmount
                     };
 
-                    db.BudgetCategories.Add(noviCategory);
-                    db.SaveChanges();
+                    _db.BudgetCategories.Add(newCategory);
+                    _db.SaveChanges();
                     DialogResult = DialogResult.OK;
                 }
                 else
                 {
-                    MessageBox.Show("Invalid budget amount. Please enter a valid integer value.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Invalid budget amount. Please enter a valid integer value.", 
+                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
 
-        private bool jeValidno()
+        private bool IsValid()
         {
-            return Validator.ProvjeriUnos(txtName, err, Kljucevi.ReqiredValue)
-                && Validator.ProvjeriUnos(txtBudget, err, Kljucevi.ReqiredValue);
+            return Validator.CheckInput(txtName, err, Keys.RequiredValue)
+                && Validator.CheckInput(txtBudget, err, Keys.RequiredValue);
         }
 
         private void txtBudget_KeyPress(object sender, KeyPressEventArgs e)
